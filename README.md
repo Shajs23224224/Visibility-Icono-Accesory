@@ -1,25 +1,25 @@
-# AccessoryVisibilityFix 1.0.0
+# AccessoryVisibilityFix
 
-Plugin para TShock 6.2.1 / Terraria 1.4.5.8 (SSC) que persiste en SQLite la visibilidad de accesorios de los tres loadouts.
+Plugin para **TShock 6.2.1 / Terraria 1.4.5.8 (SSC)** que persiste en SQLite la visibilidad de accesorios de los tres loadouts.
 
-## Archivos y compilación
+## Compilar
 
-El proyecto completo (código fuente, pruebas, simulación, configuración y esquema SQLite) está en [AccessoryVisibilityFix-source.zip](./AccessoryVisibilityFix-source.zip). Se conserva la estructura original del paquete.
-
-El workflow de GitHub Actions compila con **.NET SDK 9**, ejecuta las pruebas unitarias y publica el DLL como artefacto cuando termina correctamente. También se añadirá el binario a `dist/` tras confirmar la compilación.
+El proyecto usa **.NET 9**. El workflow de GitHub Actions restaura dependencias, ejecuta pruebas unitarias, compila el plugin y publica el DLL.
 
 ```bash
-unzip AccessoryVisibilityFix-source.zip -d source
-dotnet test source/tests/AccessoryVisibilityFix.Tests/AccessoryVisibilityFix.Tests.csproj -c Release
-dotnet build source/src/AccessoryVisibilityFix/AccessoryVisibilityFix.csproj -c Release
+dotnet restore src/AccessoryVisibilityFix/AccessoryVisibilityFix.csproj
+dotnet test tests/AccessoryVisibilityFix.Tests/AccessoryVisibilityFix.Tests.csproj -c Release
+dotnet build src/AccessoryVisibilityFix/AccessoryVisibilityFix.csproj -c Release
 ```
+
+El binario compilado se guarda en `dist/AccessoryVisibilityFix.dll` y también como artefacto de Actions.
 
 ## Instalación
 
 1. Haz una copia de seguridad de la carpeta `tshock/`.
-2. Copia `AccessoryVisibilityFix.dll` a `ServerPlugins/`.
-3. Copia `tshock/AccessoryVisibilityFix.json` a la carpeta `tshock/` si quieres personalizar los valores. La base SQLite se crea automáticamente en ejecución.
-4. Reinicia el servidor y comprueba que aparece `[AVF] Cargado.`.
+2. Copia `dist/AccessoryVisibilityFix.dll` a `ServerPlugins/`.
+3. La configuración opcional está en `tshock/AccessoryVisibilityFix.json`. La base SQLite se crea/gestiona en tiempo de ejecución.
+4. Reinicia el servidor y confirma el mensaje `[AVF] Cargado.`.
 
 ## Configuración
 
@@ -32,13 +32,13 @@ dotnet build source/src/AccessoryVisibilityFix/AccessoryVisibilityFix.csproj -c 
 
 Los cambios de configuración requieren reiniciar. El comando `/avf` muestra la visibilidad persistida.
 
-## Validación en servidor real pendiente
+## Comprobaciones en servidor real pendientes
 
 - [ ] Configurar combinaciones distintas en loadouts 1, 2 y 3.
-- [ ] Alternar 1 → 2 → 3 → 1 varias veces, también rápidamente.
+- [ ] Alternar 1 → 2 → 3 → 1 repetidamente, también rápido.
 - [ ] Desconectar/reconectar y reiniciar el servidor.
 - [ ] Probar con /login y con UUID.
-- [ ] Comprobar dos jugadores simultáneos y la visibilidad vista por otros.
-- [ ] Confirmar que objetos, estadísticas, vanity y tintes no cambian.
+- [ ] Comprobar jugadores simultáneos y lo que ven los demás.
+- [ ] Confirmar que objetos, estadísticas, vanity y tintes permanecen intactos.
 
-La validación automatizada no sustituye la prueba final en un servidor TShock real.
+La compilación y las pruebas automatizadas no sustituyen las pruebas finales en un servidor TShock real.

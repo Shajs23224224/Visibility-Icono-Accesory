@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,14 +13,44 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 9.0.x
-      - name: Extract source package
-        run: unzip -q AccessoryVisibilityFix-source.zip -d source
+      - name: Reconstruct and publish uploaded sources
+        shell: bash
+        run: |
+          if [ -d source_parts ]; then
+            cat source_parts/*.part > /tmp/avf-source.tar.gz
+            gzip -t /tmp/avf-source.tar.gz
+            mkdir -p /tmp/avf-source
+            tar -xzf /tmp/avf-source.tar.gz -C /tmp/avf-source
+            cp -R /tmp/avf-source/src .
+            cp -R /tmp/avf-source/tests .
+            cp -R /tmp/avf-source/tshock .
+            cp -R /tmp/avf-source/database .
+            cp /tmp/avf-source/INVESTIGACION.md .
+            rm -rf source_parts
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add src tests tshock database INVESTIGACION.md
+            git commit -m "Add complete AccessoryVisibilityFix source files"
+            git push
+          fi
+      - name: Restore
+        run: dotnet restore src/AccessoryVisibilityFix/AccessoryVisibilityFix.csproj
       - name: Run unit tests
-        run: dotnet test source/tests/AccessoryVisibilityFix.Tests/AccessoryVisibilityFix.Tests.csproj -c Release --verbosity minimal
+        run: dotnet test tests/AccessoryVisibilityFix.Tests/AccessoryVisibilityFix.Tests.csproj -c Release --verbosity minimal
       - name: Build plugin
-        run: dotnet build source/src/AccessoryVisibilityFix/AccessoryVisibilityFix.csproj -c Release --verbosity minimal
+        run: dotnet build src/AccessoryVisibilityFix/AccessoryVisibilityFix.csproj -c Release --verbosity minimal
+      - name: Commit compiled DLL
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp src/AccessoryVisibilityFix/bin/Release/net9.0/AccessoryVisibilityFix.dll dist/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dist/AccessoryVisibilityFix.dll
+          git commit -m "Add compiled .NET 9 plugin DLL"
+          git push
       - uses: actions/upload-artifact@v4
         with:
           name: AccessoryVisibilityFix
-          path: source/src/AccessoryVisibilityFix/bin/Release/net9.0/AccessoryVisibilityFix.dll
+          path: dist/AccessoryVisibilityFix.dll
           if-no-files-found: error
