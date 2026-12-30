@@ -1,49 +1,44 @@
 # AccessoryVisibilityFix 1.0.0
 
-Plugin TShock 6.2.1 / Terraria 1.4.5.8 (SSC) que guarda en SQLite la visibilidad de accesorios de los tres loadouts.
+Plugin para TShock 6.2.1 / Terraria 1.4.5.8 (SSC) que persiste en SQLite la visibilidad de accesorios de los tres loadouts.
 
-> **Estado: pendiente de validación en un servidor real.** La lógica dispone de pruebas unitarias y una simulación del protocolo; la carga y el comportamiento final deben verificarse en producción.
+## Archivos y compilación
 
-## Compilar (.NET 9 SDK)
+El proyecto completo (código fuente, pruebas, simulación, configuración y esquema SQLite) está en [AccessoryVisibilityFix-source.zip](./AccessoryVisibilityFix-source.zip). Se conserva la estructura original del paquete.
+
+El workflow de GitHub Actions compila con **.NET SDK 9**, ejecuta las pruebas unitarias y publica el DLL como artefacto cuando termina correctamente. También se añadirá el binario a `dist/` tras confirmar la compilación.
 
 ```bash
-dotnet test tests/AccessoryVisibilityFix.Tests
-dotnet build src/AccessoryVisibilityFix -c Release
+unzip AccessoryVisibilityFix-source.zip -d source
+dotnet test source/tests/AccessoryVisibilityFix.Tests/AccessoryVisibilityFix.Tests.csproj -c Release
+dotnet build source/src/AccessoryVisibilityFix/AccessoryVisibilityFix.csproj -c Release
 ```
 
-El repositorio incluye GitHub Actions para ejecutar las pruebas y generar el DLL como artefacto descargable.
-
-## Instalar
+## Instalación
 
 1. Haz una copia de seguridad de la carpeta `tshock/`.
 2. Copia `AccessoryVisibilityFix.dll` a `ServerPlugins/`.
-3. Copia `tshock/AccessoryVisibilityFix.json` a tu carpeta `tshock/` si quieres ajustar la configuración. La base se crea automáticamente; no sobrescribas una base que ya esté en uso.
-4. Reinicia el servidor. Debe aparecer `[AVF] Cargado.`
+3. Copia `tshock/AccessoryVisibilityFix.json` a la carpeta `tshock/` si quieres personalizar los valores. La base SQLite se crea automáticamente en ejecución.
+4. Reinicia el servidor y comprueba que aparece `[AVF] Cargado.`.
 
 ## Configuración
 
 | Clave | Uso |
 |---|---|
 | `Enabled` | Activa el plugin |
-| `DatabaseFile` | Nombre del SQLite dentro de `tshock/` |
-| `KeyByAccount` | `false`: por UUID. `true`: UUID + cuenta (varias cuentas en un mismo dispositivo) |
+| `DatabaseFile` | Nombre de la base SQLite dentro de `tshock/` |
+| `KeyByAccount` | `false`: UUID. `true`: UUID + cuenta TShock |
 | `DebugLog` | Registro detallado |
 
-Los cambios requieren reiniciar. El comando `/avf` muestra lo guardado.
+Los cambios de configuración requieren reiniciar. El comando `/avf` muestra la visibilidad persistida.
 
-## Validación en producción
+## Validación en servidor real pendiente
 
-- [ ] En el loadout 1 oculta algunos accesorios; configura otra combinación en el 2 y en el 3; `/avf` debe coincidir.
-- [ ] Alterna 1 → 2 → 3 → 1 varias veces, también rápidamente.
-- [ ] Desconecta y reconecta; revisa los tres loadouts.
-- [ ] Reinicia el servidor; revisa los tres loadouts.
-- [ ] Repite entrando con `/login` en lugar de UUID.
-- [ ] Dos jugadores en dispositivos distintos a la vez.
-- [ ] Otro jugador ve correctamente tus accesorios ocultos.
-- [ ] Objetos, estadísticas, vanity y tintes permanecen intactos.
+- [ ] Configurar combinaciones distintas en loadouts 1, 2 y 3.
+- [ ] Alternar 1 → 2 → 3 → 1 varias veces, también rápidamente.
+- [ ] Desconectar/reconectar y reiniciar el servidor.
+- [ ] Probar con /login y con UUID.
+- [ ] Comprobar dos jugadores simultáneos y la visibilidad vista por otros.
+- [ ] Confirmar que objetos, estadísticas, vanity y tintes no cambian.
 
-## Notas
-
-- La primera vez, cada loadout toma la visibilidad que tenga el cliente cuando se selecciona por primera vez.
-- Con `KeyByAccount=false`, clientes con el mismo UUID comparten configuración.
-- Para desinstalar, borra el DLL; no modifica `tshock.sqlite`.
+La validación automatizada no sustituye la prueba final en un servidor TShock real.

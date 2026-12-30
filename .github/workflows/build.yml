@@ -1,0 +1,26 @@
+name: Build .NET 9
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Extract source package
+        run: unzip -q AccessoryVisibilityFix-source.zip -d source
+      - name: Run unit tests
+        run: dotnet test source/tests/AccessoryVisibilityFix.Tests/AccessoryVisibilityFix.Tests.csproj -c Release --verbosity minimal
+      - name: Build plugin
+        run: dotnet build source/src/AccessoryVisibilityFix/AccessoryVisibilityFix.csproj -c Release --verbosity minimal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AccessoryVisibilityFix
+          path: source/src/AccessoryVisibilityFix/bin/Release/net9.0/AccessoryVisibilityFix.dll
+          if-no-files-found: error
