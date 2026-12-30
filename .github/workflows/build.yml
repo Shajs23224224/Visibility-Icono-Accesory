@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: avf-build-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -29,7 +32,7 @@ jobs:
             rm -rf source_parts
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add src tests tshock database INVESTIGACION.md
+            git add -A src tests tshock database INVESTIGACION.md source_parts
             git commit -m "Add complete AccessoryVisibilityFix source files"
             git push
           fi
@@ -47,8 +50,10 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add dist/AccessoryVisibilityFix.dll
-          git commit -m "Add compiled .NET 9 plugin DLL"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Add compiled .NET 9 plugin DLL"
+            git push
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: AccessoryVisibilityFix
