@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>AccessoryVisibilityFix</AssemblyName>
+    <RootNamespace>AccessoryVisibilityFix</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Opción A (por defecto): paquete NuGet. -->
+  <ItemGroup Condition="'$(TShockDir)' == ''">
+    <PackageReference Include="TShock" Version="6.2.1" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <!-- Opción B: compilar contra los DLL de tu servidor: dotnet build -p:TShockDir=/ruta/tshock -->
+  <ItemGroup Condition="'$(TShockDir)' != ''">
+    <Reference Include="$(TShockDir)/*.dll" Private="false" />
+    <Reference Include="$(TShockDir)/bin/*.dll" Private="false" />
+    <Reference Include="$(TShockDir)/ServerPlugins/TShockAPI.dll" Private="false" />
+  </ItemGroup>
+</Project>

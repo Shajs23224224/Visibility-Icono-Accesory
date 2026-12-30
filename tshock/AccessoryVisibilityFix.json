@@ -1,0 +1,6 @@
+{
+  "Enabled": true,
+  "DatabaseFile": "AccessoryVisibilityFix.sqlite",
+  "KeyByAccount": false,
+  "DebugLog": true
+}
