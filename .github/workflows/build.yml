@@ -17,7 +17,7 @@ jobs:
         shell: bash
         run: |
           if [ -d source_parts ]; then
-            cat source_parts/*.part > /tmp/avf-source.tar.gz
+            cat source_parts/part-0[1-6].part source_parts/part-07?.part > /tmp/avf-source.tar.gz
             gzip -t /tmp/avf-source.tar.gz
             mkdir -p /tmp/avf-source
             tar -xzf /tmp/avf-source.tar.gz -C /tmp/avf-source
